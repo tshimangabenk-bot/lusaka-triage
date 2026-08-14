@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #12251c;
+  --paper: #efe8d8;
+  --card: #fffdf7;
+  --green: #0f6b4c;
+  --green-2: #14835e;
+  --gold: #c4a35a;
+  --line: rgba(18, 37, 28, 0.12);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.triage-red { background: #b42318; color: white; }
+.triage-orange { background: #c2410c; color: white; }
+.triage-yellow { background: #ca8a04; color: #1a1508; }
+.triage-green { background: #15803d; color: white; }
+
+.grid-clinic {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(15, 107, 76, 0.08) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 40px rgba(18, 37, 28, 0.06);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-weight: 650;
+  padding: 0.75rem 1.15rem;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--green); color: #f4fff8; }
+.btn-ghost { background: transparent; border: 1px solid var(--line); }
+.btn-danger { background: #b42318; color: white; }

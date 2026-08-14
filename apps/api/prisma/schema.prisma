@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Facility {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  type        String
+  district    String
+  address     String
+  phone       String
+  latitude    Float
+  longitude   Float
+  specialties String
+  createdAt   DateTime @default(now())
+
+  users       User[]
+  patients    Patient[]
+  encounters  Encounter[]  @relation("EncounterFacility")
+  fromRefs    Referral[]   @relation("FromFacility")
+  toRefs      Referral[]   @relation("ToFacility")
+  capacities  Capacity[]
+}
+
+model Capacity {
+  id                 String   @id @default(cuid())
+  facilityId         String
+  specialty          String
+  availableBeds      Int      @default(0)
+  totalBeds          Int      @default(0)
+  specialistsOnDuty  Int      @default(0)
+  queueLength        Int      @default(0)
+  icuBeds            Int      @default(0)
+  updatedAt          DateTime @updatedAt
+  facility           Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([facilityId, specialty])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  phone        String
+  facilityId   String
+  facility     Facility @relation(fields: [facilityId], references: [id])
+  encounters   Encounter[]
+  createdAt    DateTime @default(now())
+}
+
+model Patient {
+  id          String   @id @default(cuid())
+  nrc         String   @unique
+  firstName   String
+  lastName    String
+  sex         String
+  ageYears    Int
+  phone       String
+  nextOfKin   String
+  address     String
+  facilityId  String
+  facility    Facility @relation(fields: [facilityId], references: [id])
+  encounters  Encounter[]
+  referrals   Referral[]
+  createdAt   DateTime @default(now())
+}
+
+model Encounter {
+  id                  String   @id @default(cuid())
+  patientId           String
+  facilityId          String
+  nurseId             String
+  chiefComplaint      String
+  vitalsJson          String
+  dangerSignsJson     String
+  color               String
+  tewsTotal           Int
+  disposition         String
+  suggestedSpecialty  String
+  requiresTertiary    Boolean
+  rationaleJson       String
+  notes               String   @default("")
+  syncedOffline       Boolean  @default(false)
+  createdAt           DateTime @default(now())
+
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  facility  Facility @relation("EncounterFacility", fields: [facilityId], references: [id])
+  nurse     User     @relation(fields: [nurseId], references: [id])
+  referral  Referral?
+}
+
+model Referral {
+  id              String    @id @default(cuid())
+  reference       String    @unique
+  encounterId     String    @unique
+  patientId       String
+  fromFacilityId  String
+  toFacilityId    String
+  specialty       String
+  priority        String
+  status          String    @default("PENDING")
+  reason          String
+  queuePosition   Int       @default(1)
+  appointmentAt   DateTime?
+  smsSentAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  encounter    Encounter @relation(fields: [encounterId], references: [id])
+  patient      Patient   @relation(fields: [patientId], references: [id])
+  fromFacility Facility  @relation("FromFacility", fields: [fromFacilityId], references: [id])
+  toFacility   Facility  @relation("ToFacility", fields: [toFacilityId], references: [id])
+  smsLogs      SmsLog[]
+}
+
+model SmsLog {
+  id         String   @id @default(cuid())
+  referralId String?
+  to         String
+  body       String
+  provider   String
+  status     String
+  createdAt  DateTime @default(now())
+  referral   Referral? @relation(fields: [referralId], references: [id])
+}

@@ -1,0 +1,23 @@
+{
+  "name": "lusaka-triage",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Primary healthcare triage and patient referral routing for the Lusaka District Health System",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n shared,api,web -c cyan,green,magenta \"npm run dev -w @lusaka-triage/shared\" \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w @lusaka-triage/shared && npm run build -w api && npm run build -w web",
+    "setup": "npm install && npm run prisma:generate -w api && npm run prisma:migrate -w api && npm run prisma:seed -w api",
+    "postinstall": "npm run build -w @lusaka-triage/shared",
+    "db:reset": "npm run prisma:reset -w api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
